@@ -20,7 +20,7 @@
     <properties>
         <java.version>21</java.version>
         <jjwt.version>0.12.6</jjwt.version>
-        <springdoc.version>2.6.0</springdoc.version>
+        <springdoc.version>3.2.1</springdoc.version>
         <!-- Testcontainers >= 1.21.4: Spring Boot 3.3.5 manages 1.19.8, which uses Docker
              API 1.32. Docker 29 on the Ubuntu 26.04 runners (ubuntu-latest) refuses API
              clients below 1.40, so every integration test failed with "Could not find a
