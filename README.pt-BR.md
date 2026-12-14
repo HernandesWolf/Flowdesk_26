@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/flowdesk-banner.svg" alt="FlowDesk — gestão de serviços, ordens de trabalho e SLA" width="100%" /></p>
+<p align="center"><img src="docs/flowdesk-banner.svg" alt="FlowDesk — gestão de serviços, ordens de trabalho e SLA" width="640" /></p>
 
 # FlowDesk
 
 [![CI](https://github.com/HernandesWolf/Flowdesk_26/actions/workflows/ci.yml/badge.svg)](https://github.com/HernandesWolf/Flowdesk_26/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
-![Spring Boot 3.3](https://img.shields.io/badge/Spring%20Boot-3.3-brightgreen)
+![Spring Boot 3.3.5](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen)
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-blue)
 ![License MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-lightgrey)
 
@@ -13,6 +13,10 @@
 A plataforma foi concebida para lidar com desafios comuns de sistemas empresariais: múltiplas empresas utilizando a mesma aplicação, controle de acesso por perfil, regras de negócio, rastreabilidade de alterações, acompanhamento de prazos e geração de relatórios.
 
 > 🇺🇸 **English version:** [README.md](README.md)
+
+## Status e limites
+
+Backend de portfólio em manutenção ativa. Ainda **não há interface web** (React + TypeScript é próximo passo) e **não é uma implantação de produção**: credenciais de demonstração e padrões de desenvolvimento servem só para avaliação local, notificações por e-mail exigem um gateway real configurado, anexos ficam em disco local e refresh tokens / limitação de tentativas de autenticação seguem no roadmap. A suíte automatizada (32 métodos `@Test`, incluindo integração com Testcontainers) roda no CI com cobertura JaCoCo.
 
 ## Objetivo do projeto
 
@@ -98,7 +102,7 @@ As permissões específicas também dependem das regras de propriedade dos recur
 
 **Linguagem e framework**
 - Java 21
-- Spring Boot 3.3
+- Spring Boot 3.3.5
 - Spring Web
 - Spring Data JPA e Hibernate
 - Spring Security

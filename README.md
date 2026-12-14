@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/HernandesWolf/Flowdesk_26/actions/workflows/ci.yml/badge.svg)](https://github.com/HernandesWolf/Flowdesk_26/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
-![Spring Boot 3.3](https://img.shields.io/badge/Spring%20Boot-3.3-brightgreen)
+![Spring Boot 3.3.5](https://img.shields.io/badge/Spring%20Boot-3.3.5-brightgreen)
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-blue)
 ![License MIT](https://img.shields.io/badge/license-MIT-lightgrey)
 
@@ -12,6 +12,10 @@
 Companies register, invite their team, open service orders and move them through a **validated workflow**, with a full **audit trail**, **SLA alerts**, **asynchronous notifications** and productivity **reports**.
 
 > 🇧🇷 Leia em português: [README.pt-BR.md](README.pt-BR.md)
+
+## Status and limits
+
+Portfolio backend, actively maintained. There is **no front-end yet** (React + TypeScript is roadmap) and it is **not a production deployment**: demo credentials and dev defaults exist for local evaluation only, e-mail notifications need a real gateway configuration, attachments live on local disk, and refresh tokens / auth rate limiting are still roadmap items. The automated suite (32 `@Test` methods, including Testcontainers integration tests) runs in CI with JaCoCo coverage.
 
 ## Why this project
 
@@ -83,7 +87,7 @@ Every rule lives in one framework-free class ([`ServiceOrderWorkflow`](src/main/
 
 ## Tech stack
 
-Java 21 · Spring Boot 3.3 · Spring Web, Data JPA (Hibernate), Security, Validation, Actuator · PostgreSQL 16 · Flyway · JWT (jjwt) · springdoc-openapi · JUnit 5, MockMvc, Testcontainers · JaCoCo · Docker / Docker Compose · GitHub Actions
+Java 21 · Spring Boot 3.3.5 · Spring Web, Data JPA (Hibernate), Security, Validation, Actuator · PostgreSQL 16 · Flyway · JWT (jjwt) · springdoc-openapi · JUnit 5, MockMvc, Testcontainers · JaCoCo · Docker / Docker Compose · GitHub Actions
 
 ## Getting started
 
