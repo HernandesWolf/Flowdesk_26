@@ -15,7 +15,7 @@ Companies register, invite their team, open service orders and move them through
 
 ## Status and limits
 
-Portfolio backend, actively maintained. There is **no front-end yet** (React + TypeScript is roadmap) and it is **not a production deployment**: demo credentials and dev defaults exist for local evaluation only, e-mail notifications need a real gateway configuration, attachments live on local disk, and refresh tokens / auth rate limiting are still roadmap items. The automated suite (32 `@Test` methods, including Testcontainers integration tests) runs in CI with JaCoCo coverage.
+Portfolio backend, actively maintained. There is **no front-end yet** (React + TypeScript is roadmap) and it is **not a production deployment**: demo credentials and dev defaults exist only under the explicit `dev`/`demo` profiles for local evaluation, e-mail notifications need a real gateway configuration, attachments live on local disk, and refresh tokens / auth rate limiting are still roadmap items. The automated suite (32 `@Test` methods, including Testcontainers integration tests) runs in CI with JaCoCo coverage.
 
 ## Why this project
 
@@ -95,12 +95,13 @@ Java 21 · Spring Boot 3.3.5 · Spring Web, Data JPA (Hibernate), Security, Vali
 
 ```bash
 cp .env.example .env
+# compose runs the app under the explicit "dev" profile by default;
 # optional: set SPRING_PROFILES_ACTIVE=demo in .env to load sample data
 docker compose up --build
 ```
 
 - API: http://localhost:8080
-- Swagger UI: http://localhost:8080/swagger-ui.html
+- Swagger UI (only under the `dev`/`demo` profiles): http://localhost:8080/swagger-ui.html
 - Health: http://localhost:8080/actuator/health
 
 With the `demo` profile you can log in immediately (password `Demo@12345`):
@@ -181,14 +182,17 @@ Key decisions are recorded as ADRs in [`docs/adr`](docs/adr):
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `DB_URL`, `DB_USER`, `DB_PASSWORD` | PostgreSQL connection | local Postgres |
-| `JWT_SECRET` | HMAC key, **≥ 32 bytes** (required in production) | dev-only value |
+| `DB_URL`, `DB_USER` | PostgreSQL connection | local Postgres |
+| `DB_PASSWORD` | PostgreSQL password | **required outside `dev`/`demo`/`test`** (dev default only in those profiles) |
+| `JWT_SECRET` | HMAC key, **≥ 32 bytes** | **required outside `dev`/`demo`/`test`** (dev default only in those profiles) |
 | `JWT_EXPIRATION_MINUTES` | Token lifetime | `60` |
 | `STORAGE_PATH` | Where attachments are stored | `./data/attachments` |
 | `CORS_ALLOWED_ORIGINS` | Allowed front-end origins | `localhost:3000,5173` |
-| `SPRING_PROFILES_ACTIVE` | `demo` loads sample data | – |
+| `SPRING_PROFILES_ACTIVE` | `dev` = local defaults + Swagger; `demo` = `dev` + sample data | – (compose defaults to `dev`) |
 
 SLA targets (hours by priority) are under `flowdesk.sla.*` in `application.yml`.
+
+**Security defaults:** outside the `dev`/`demo`/`test` profiles there are no fallback secrets — startup aborts (`SecurityStartupValidator`) when `JWT_SECRET` or `DB_PASSWORD` is absent, still set to a known development default, or the JWT secret is shorter than 32 bytes. Swagger/OpenAPI is likewise disabled by default and only enabled under `dev`/`demo`.
 
 ## Roadmap
 

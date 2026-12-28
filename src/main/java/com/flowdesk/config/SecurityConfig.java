@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -30,23 +32,31 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http, JwtService jwtService, UserRepository userRepository) throws Exception {
+            HttpSecurity http, JwtService jwtService, UserRepository userRepository, Environment environment)
+            throws Exception {
+        // Swagger/OpenAPI exist only under dev/demo (springdoc properties); the paths are
+        // public only there. Everywhere else they fall through to authenticated (and the
+        // springdoc endpoints are disabled, so they answer 404).
+        boolean docsEnabled = environment.acceptsProfiles(Profiles.of("dev", "demo"));
         // Created here (not a @Bean) so Spring Boot does not also register it as a servlet filter.
         JwtAuthenticationFilter jwtFilter = new JwtAuthenticationFilter(jwtService, userRepository);
 
         http.csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(a -> a.requestMatchers(HttpMethod.OPTIONS, "/**")
-                        .permitAll()
-                        .requestMatchers("/api/auth/login", "/api/auth/register-company")
-                        .permitAll()
-                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info")
-                        .permitAll()
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
-                        .permitAll()
-                        .anyRequest()
-                        .authenticated())
+                .authorizeHttpRequests(a -> {
+                    a.requestMatchers(HttpMethod.OPTIONS, "/**")
+                            .permitAll()
+                            .requestMatchers("/api/auth/login", "/api/auth/register-company")
+                            .permitAll()
+                            .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info")
+                            .permitAll();
+                    if (docsEnabled) {
+                        a.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
+                                .permitAll();
+                    }
+                    a.anyRequest().authenticated();
+                })
                 .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) ->
                                 writeProblem(res, 401, "Unauthorized", "Authentication is required"))
                         .accessDeniedHandler((req, res, ex) ->

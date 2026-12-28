@@ -1,0 +1,11 @@
+# Test-only values. The "test" profile is exempt from SecurityStartupValidator,
+# and Testcontainers supplies the real datasource via @ServiceConnection.
+flowdesk:
+  jwt:
+    secret: test-only-secret-for-integration-tests-0123456789
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

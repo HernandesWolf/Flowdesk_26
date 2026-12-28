@@ -1,5 +1,9 @@
 # Run everything with:  cp .env.example .env && docker compose up --build
-# Add SPRING_PROFILES_ACTIVE=demo to .env to load sample data.
+# This stack is for LOCAL evaluation: the app defaults to the explicit "dev"
+# profile (development defaults + Swagger). Set SPRING_PROFILES_ACTIVE=demo in
+# .env to also load sample data. For any real deployment, set a non-dev profile
+# and real JWT_SECRET / DB_PASSWORD values — the app refuses to start outside
+# dev/demo/test with absent or known-default secrets.
 services:
   db:
     image: postgres:16-alpine
@@ -28,7 +32,7 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:-flowdesk}
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-dev-only-secret-change-me-0123456789}
       JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-60}
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
     volumes:
       - attachments:/data/attachments
     ports:
