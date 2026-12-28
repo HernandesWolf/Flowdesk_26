@@ -16,7 +16,7 @@ A plataforma foi concebida para lidar com desafios comuns de sistemas empresaria
 
 ## Status e limites
 
-Backend de portfólio em manutenção ativa. Ainda **não há interface web** (React + TypeScript é próximo passo) e **não é uma implantação de produção**: credenciais de demonstração e padrões de desenvolvimento servem só para avaliação local, notificações por e-mail exigem um gateway real configurado, anexos ficam em disco local e refresh tokens / limitação de tentativas de autenticação seguem no roadmap. A suíte automatizada (32 métodos `@Test`, incluindo integração com Testcontainers) roda no CI com cobertura JaCoCo.
+Backend de portfólio em manutenção ativa. Ainda **não há interface web** (React + TypeScript é próximo passo) e **não é uma implantação de produção**: credenciais de demonstração e padrões de desenvolvimento existem só nos perfis explícitos `dev`/`demo`, para avaliação local, notificações por e-mail exigem um gateway real configurado, anexos ficam em disco local e refresh tokens / limitação de tentativas de autenticação seguem no roadmap. A suíte automatizada (32 métodos `@Test`, incluindo integração com Testcontainers) roda no CI com cobertura JaCoCo.
 
 ## Objetivo do projeto
 
@@ -183,12 +183,12 @@ docker compose up --build
 
 O comando `cp` é apropriado para terminais Linux/macOS e ambientes como Git Bash. No PowerShell, copie o arquivo `.env.example` para `.env` usando o comando equivalente do Windows.
 
-Para carregar os dados de demonstração, configure `SPRING_PROFILES_ACTIVE=demo` no arquivo `.env`, conforme a configuração do projeto.
+O compose executa a aplicação no perfil explícito `dev` por padrão. Para carregar os dados de demonstração, configure `SPRING_PROFILES_ACTIVE=demo` no arquivo `.env`, conforme a configuração do projeto.
 
 Após a inicialização:
 
 - **API:** http://localhost:8080
-- **Swagger UI:** http://localhost:8080/swagger-ui.html
+- **Swagger UI** (somente nos perfis `dev`/`demo`): http://localhost:8080/swagger-ui.html
 - **Health check:** http://localhost:8080/actuator/health
 
 ### Opção 2 — Execução local
@@ -249,7 +249,7 @@ Entre as áreas disponíveis estão:
 | Notificações | Consulta, leitura individual e leitura em lote |
 | Indicadores | Resumo operacional, produtividade e exportação CSV |
 
-A documentação interativa pode ser acessada pelo Swagger UI após a aplicação iniciar.
+A documentação interativa pode ser acessada pelo Swagger UI após a aplicação iniciar nos perfis `dev` ou `demo`; fora deles, Swagger/OpenAPI fica desabilitado.
 
 ## Configuração
 
@@ -259,14 +259,14 @@ As principais variáveis de configuração incluem:
 |---|---|
 | `DB_URL` | Endereço de conexão com o PostgreSQL |
 | `DB_USER` | Usuário do banco de dados |
-| `DB_PASSWORD` | Senha do banco de dados |
-| `JWT_SECRET` | Chave utilizada para assinatura dos tokens |
+| `DB_PASSWORD` | Senha do banco de dados — **obrigatória fora de `dev`/`demo`/`test`** |
+| `JWT_SECRET` | Chave de assinatura dos tokens (≥ 32 bytes) — **obrigatória fora de `dev`/`demo`/`test`** |
 | `JWT_EXPIRATION_MINUTES` | Tempo de validade dos tokens |
 | `STORAGE_PATH` | Diretório de armazenamento dos anexos |
 | `CORS_ALLOWED_ORIGINS` | Origens permitidas para acesso pela aplicação cliente |
-| `SPRING_PROFILES_ACTIVE` | Perfil de execução da aplicação |
+| `SPRING_PROFILES_ACTIVE` | Perfil de execução (`dev` = padrões locais + Swagger; `demo` = `dev` + dados de exemplo; o compose usa `dev` por padrão) |
 
-Os valores padrão e as demais opções devem ser conferidos nos arquivos de configuração do projeto. Em produção, utilize segredos fortes, variáveis de ambiente protegidas e configurações adequadas ao ambiente de implantação.
+**Padrões de segurança:** fora dos perfis `dev`/`demo`/`test` não há segredo de reserva — a inicialização é abortada (`SecurityStartupValidator`) quando `JWT_SECRET` ou `DB_PASSWORD` está ausente, ainda está com um padrão de desenvolvimento conhecido, ou o segredo JWT tem menos de 32 bytes. Swagger/OpenAPI também fica desabilitado por padrão e só é habilitado em `dev`/`demo`. Em produção, utilize segredos fortes e variáveis de ambiente protegidas.
 
 ## Próximos passos
 

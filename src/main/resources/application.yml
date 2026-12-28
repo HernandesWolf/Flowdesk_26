@@ -4,7 +4,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/flowdesk}
     username: ${DB_USER:flowdesk}
-    password: ${DB_PASSWORD:flowdesk}
+    password: ${DB_PASSWORD:}
   jpa:
     open-in-view: false
     hibernate:
@@ -41,13 +41,18 @@ management:
         enabled: true
 
 springdoc:
+  # Closed by default; enabled only by the dev/demo document below.
+  api-docs:
+    enabled: false
   swagger-ui:
+    enabled: false
     tags-sorter: alpha
 
 flowdesk:
   jwt:
-    # DEV ONLY. Always override with a long random value (>= 32 bytes) via JWT_SECRET in real deployments.
-    secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me-0123456789}
+    # No default outside dev/demo: SecurityStartupValidator aborts startup when
+    # JWT_SECRET is absent, a known development default, or shorter than 32 bytes.
+    secret: ${JWT_SECRET:}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
   storage:
     path: ${STORAGE_PATH:./data/attachments}
@@ -60,3 +65,24 @@ flowdesk:
     low-hours: 168
     due-soon-minutes: 120
     check-interval-ms: 60000
+
+---
+# Local evaluation only. Activating dev or demo is an explicit choice: it restores
+# the development defaults below and opens Swagger. Any other profile (including
+# none) must provide real DB_PASSWORD and JWT_SECRET values via the environment.
+spring:
+  config:
+    activate:
+      on-profile: dev | demo
+  datasource:
+    password: ${DB_PASSWORD:flowdesk}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+flowdesk:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me-0123456789}
